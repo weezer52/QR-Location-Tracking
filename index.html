@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Location Verification</title>
+  <title>Location Sharing</title>
 
   <style>
     * {
@@ -37,7 +37,7 @@
     }
 
     h1 {
-      font-size: 24px;
+      font-size: 25px;
       margin-bottom: 12px;
     }
 
@@ -91,10 +91,11 @@
   <main class="card">
     <div class="symbol">📍</div>
 
-    <h1>Continue to Webpage</h1>
+    <h1>Location Sharing</h1>
 
     <p>
-      Share your current location to continue and redirect to the destination webpage.
+      This page allows you to voluntarily share
+      your current GPS location.
     </p>
 
     <div class="notice">
@@ -102,25 +103,26 @@
       <ul>
         <li>Your browser will ask for location permission.</li>
         <li>Your GPS coordinates and accuracy will be recorded.</li>
-        <li>Once submitted, you will be redirected automatically.</li>
+        <li>A Google Maps link will be generated.</li>
+        <li>Your location will only be submitted after you agree.</li>
       </ul>
     </div>
 
     <button id="shareButton">
-      Share Location to Continue
+      Agree and Share My Location
     </button>
 
     <div id="status" role="status" aria-live="polite"></div>
 
     <p class="privacy">
-      Location sharing is voluntary. You can decline the browser permission request at any time.
+      Location sharing is voluntary. You can decline
+      the browser permission request at any time.
     </p>
   </main>
 
   <script>
     const BACKEND_URL =
       "https://script.google.com/macros/s/AKfycby9vv-fY5regvzl88gbsVXvK7N9C9nij2TzliWdvXR6R5sF7CMhZxouSjuWIURHvhcs/exec";
-    const DESTINATION_URL = "https://example.com";
 
     const button = document.getElementById("shareButton");
     const status = document.getElementById("status");
@@ -166,7 +168,7 @@
       params.append("longitude", position.coords.longitude);
       params.append("accuracy", position.coords.accuracy);
 
-      status.textContent = "Submitting location and redirecting...";
+      status.textContent = "Submitting your location...";
 
       try {
         await fetch(BACKEND_URL, {
@@ -175,8 +177,10 @@
           body: params
         });
 
-        button.textContent = "Redirecting...";
-        window.location.href = DESTINATION_URL;
+        status.textContent =
+          "Your location submission was sent. Please allow a moment for processing.";
+
+        button.textContent = "Submission Sent";
       } catch (error) {
         status.textContent =
           "Submission could not be sent. Please try again.";
