@@ -59,4 +59,134 @@
 
     button {
       width: 100%;
-      padding: 15px
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    #status {
+      margin-top: 18px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .privacy {
+      margin-top: 20px;
+      font-size: 11px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <div class="symbol">📍</div>
+
+    <h1>Location Sharing</h1>
+
+    <p>
+      This page allows you to voluntarily share
+      your current GPS location.
+    </p>
+
+    <div class="notice">
+      <strong>Before continuing:</strong>
+      <ul>
+        <li>Your browser will ask for location permission.</li>
+        <li>Your GPS coordinates and accuracy will be recorded.</li>
+        <li>A Google Maps link will be generated.</li>
+        <li>Your location will only be submitted after you agree.</li>
+      </ul>
+    </div>
+
+    <button id="shareButton">
+      Agree and Share My Location
+    </button>
+
+    <div id="status" role="status" aria-live="polite"></div>
+
+    <p class="privacy">
+      Location sharing is voluntary. You can decline
+      the browser permission request at any time.
+    </p>
+  </main>
+
+  <script>
+    const BACKEND_URL =
+      "https://script.google.com/macros/s/AKfycby9vv-fY5regvzl88gbsVXvK7N9C9nij2TzliWdvXR6R5sF7CMhZxouSjuWIURHvhcs/exec";
+
+    const button = document.getElementById("shareButton");
+    const status = document.getElementById("status");
+
+    button.addEventListener("click", function () {
+      if (!navigator.geolocation) {
+        status.textContent =
+          "Your browser does not support GPS location.";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent =
+        "Requesting your location permission...";
+
+      navigator.geolocation.getCurrentPosition(
+        submitLocation,
+        function (error) {
+          button.disabled = false;
+
+          const messages = {
+            1: "Location permission was denied.",
+            2: "Your location is currently unavailable.",
+            3: "Location request timed out."
+          };
+
+          status.textContent =
+            messages[error.code] || "Unable to get location.";
+        },
+        {
+          enableHighAccuracy: false,
+          timeout: 30000,
+          maximumAge: 0
+        }
+      );
+    });
+
+    async function submitLocation(position) {
+      const params = new URLSearchParams();
+
+      params.append("consent", "yes");
+      params.append("latitude", position.coords.latitude);
+      params.append("longitude", position.coords.longitude);
+      params.append("accuracy", position.coords.accuracy);
+
+      status.textContent = "Submitting your location...";
+
+      try {
+        await fetch(BACKEND_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: params
+        });
+
+        status.textContent =
+          "Your location submission was sent. Please allow a moment for processing.";
+
+        button.textContent = "Submission Sent";
+      } catch (error) {
+        status.textContent =
+          "Submission could not be sent. Please try again.";
+        button.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
