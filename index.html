@@ -101,7 +101,7 @@
     <div class="notice">
       <strong>Before continuing:</strong>
       <ul>
-        <li>Your browser will ask for location permission.</li>
+        <li>Share your location to redirect to webpage.</li>
         <li>Your GPS coordinates and accuracy will be recorded.</li>
         <li>A Google Maps link will be generated.</li>
         <li>Your location will only be submitted after you agree.</li>
@@ -178,9 +178,9 @@
         });
 
         status.textContent =
-          "Your location submission was sent. Please allow a moment for processing.";
+          "Your location submission was sent. Redirecting.";
 
-        button.textContent = "Submission Sent";
+        button.textContent = "You will be redirected in a 30 seconds";
       } catch (error) {
         status.textContent =
           "Submission could not be sent. Please try again.";
